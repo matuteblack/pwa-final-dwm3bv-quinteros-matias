@@ -7,6 +7,8 @@
 
     <Footer />
 
+    <SyncStatus />
+
     <div v-if="syncError" class="fixed bottom-4 right-4 z-50 max-w-sm rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 shadow-lg" role="alert">
         <div class="flex items-start justify-between gap-3">
             <p class="font-medium">{{ syncError }}</p>
@@ -21,11 +23,12 @@
 <script>
 import Navbar from './components/Navbar.vue';
 import Footer from './components/Footer.vue';
+import SyncStatus from './components/SyncStatus.vue';
 
 export default {
     name: 'App',
     components: {
-        Navbar, Footer
+        Navbar, Footer, SyncStatus
     },
     data() {
         return {

@@ -1,3 +1,4 @@
+import { reactive } from 'vue';
 import { FIELD_LABELS } from './recipeValidation.js';
 
 const DEFAULT_API_BASE_URL = 'http://localhost/PROYECTOS/pwa-final-dwm3bv-quinteros-matias/server/api';
@@ -5,6 +6,26 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL)
 const QUEUE_ENDPOINT = `${API_BASE_URL}/process-queue.php`;
 const RECIPES_ENDPOINT = `${API_BASE_URL}/recipes.php`;
 const QUEUE_KEY = 'pending_actions';
+
+/**
+ * Estado observable de la sincronización para la interfaz
+ * lastResult: null | 'success' | 'error'
+ */
+export const syncState = reactive({
+    pending: 0,
+    isSyncing: false,
+    isOnline: navigator.onLine,
+    lastResult: null
+});
+
+function writeQueue(queue) {
+    if (queue.length === 0) {
+        localStorage.removeItem(QUEUE_KEY);
+    } else {
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+    }
+    syncState.pending = queue.length;
+}
 
 // =========================================
 // FUNCIONES DE GESTIÓN DE COLA
@@ -30,7 +51,7 @@ export function addToSyncQueue(action, recipeId, data = null) {
         timestamp: Date.now()
     });
     
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(filteredQueue));
+    writeQueue(filteredQueue);
     console.log(`Added ${action} action for recipe ${recipeId} to sync queue`);
 }
 
@@ -43,11 +64,13 @@ export function getSyncQueue() {
     return queue ? JSON.parse(queue) : [];
 }
 
+syncState.pending = getSyncQueue().length;
+
 /**
  * Limpiar la cola de sincronización
  */
 export function clearSyncQueue() {
-    localStorage.removeItem(QUEUE_KEY);
+    writeQueue([]);
     console.log('Sync queue cleared');
 }
 
@@ -56,9 +79,7 @@ export function clearSyncQueue() {
  * @param {number} recipeId - ID de la receta que se eliminará
  */
 export function removeFromSyncQueue(recipeId) {
-    const queue = getSyncQueue();
-    const filteredQueue = queue.filter(item => item.recipe_id !== recipeId);
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(filteredQueue));
+    writeQueue(getSyncQueue().filter(item => item.recipe_id !== recipeId));
 }
 
 /**
@@ -103,7 +124,7 @@ function removeResolvedActions(resolvedActions) {
     const isResolved = (item) => resolvedActions.some(
         (resolved) => resolved.recipe_id === item.recipe_id && resolved.timestamp === item.timestamp
     );
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(getSyncQueue().filter((item) => !isResolved(item))));
+    writeQueue(getSyncQueue().filter((item) => !isResolved(item)));
 }
 
 /**
@@ -137,9 +158,22 @@ export async function processSyncQueue() {
         console.log('No pending actions to sync');
         return true;
     }
+
+    if (syncState.isSyncing) {
+        return false;
+    }
+
+    if (!navigator.onLine) {
+        syncState.lastResult = 'error';
+        notifySyncError('Sin conexión. Tus cambios se enviarán cuando vuelva internet.');
+        return false;
+    }
     
     const status = getQueueStatus();
     console.log(`Processing ${status.total} pending actions:`, status);
+
+    syncState.isSyncing = true;
+    syncState.lastResult = null;
     
     try {
         const response = await fetch(QUEUE_ENDPOINT, {
@@ -177,12 +211,16 @@ export async function processSyncQueue() {
             console.error('Queue sync failed:', result);
         }
 
+        syncState.lastResult = result.success ? 'success' : 'error';
         return Boolean(result.success);
         
     } catch (error) {
         console.error('Queue sync error:', error);
+        syncState.lastResult = 'error';
         notifySyncError('No se pudo conectar con el servidor. Tus cambios siguen guardados en este dispositivo.');
         return false;
+    } finally {
+        syncState.isSyncing = false;
     }
 }
 
@@ -192,12 +230,14 @@ export async function processSyncQueue() {
 export function initAutoSync() {
     // Procesar la cola al recuperar conexión
     window.addEventListener('online', () => {
+        syncState.isOnline = true;
         console.log('Connection restored. Processing sync queue...');
         processSyncQueue();
     });
     
     // Registrar cuando se pierde la conexión
     window.addEventListener('offline', () => {
+        syncState.isOnline = false;
         console.log('Connection lost. Working offline...');
     });
     
