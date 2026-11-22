@@ -8,22 +8,24 @@
 
             <!-- Tarjeta de formulario -->
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <form @submit.prevent="updateRecipe" class="p-8 space-y-8">
+                <form @submit.prevent="updateRecipe" novalidate class="p-8 space-y-8">
 
                     <!-- Campo de título -->
                     <div class="flex flex-col gap-2">
                         <label for="title" class="text-sm font-medium text-gray-700">Título</label>
                         <input v-model="recipe.title" id="title" type="text" required placeholder="Nombre de tu receta"
                             class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-800 placeholder-gray-400" />
-                    </div>
+                                                    <p v-if="errors.title" class="text-sm text-red-600" role="alert">{{ errors.title }}</p>
+                                                </div>
 
-                    <!-- Campo de descripción -->
+                                                <!-- Campo de descripción -->
                     <div class="flex flex-col gap-2">
                         <label for="description" class="text-sm font-medium text-gray-700">Descripción</label>
                         <textarea v-model="recipe.description" id="description" required rows="4"
                             placeholder="Describe tu receta de forma breve y atractiva"
                             class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-gray-800 placeholder-gray-400 resize-none"></textarea>
-                    </div>
+                                                    <p v-if="errors.description" class="text-sm text-red-600" role="alert">{{ errors.description }}</p>
+                                                </div>
 
                     <!-- Carga de imagen -->
                     <div class="flex flex-col gap-2">
@@ -106,6 +108,7 @@
                             </svg>
                             Agregar ingrediente
                         </button>
+                        <p v-if="errors.ingredients" class="text-sm text-red-600" role="alert">{{ errors.ingredients }}</p>
                     </div>
 
                     <!-- Sección de pasos -->
@@ -147,6 +150,7 @@
                             </svg>
                             Agregar paso
                         </button>
+                        <p v-if="errors.steps" class="text-sm text-red-600" role="alert">{{ errors.steps }}</p>
                     </div>
 
                     <!-- Botones de acción -->
@@ -167,6 +171,7 @@
 <script>
 import Button from '../components/Button.vue';
 import { getRecipeById, updateRecipe } from '../services/recipes';
+import { validateRecipe } from '../services/recipeValidation';
 
 export default {
     name: 'RecipeEdit',
@@ -184,7 +189,8 @@ export default {
                 imgBase64: null,
                 imgUrl: null,
             },
-            isLoading: true
+            isLoading: true,
+            errors: {}
         }
     },
     computed: {
@@ -293,23 +299,19 @@ export default {
             }
         },
         updateRecipe() {
+            this.errors = validateRecipe(this.recipe);
+            if (Object.keys(this.errors).length > 0) {
+                return;
+            }
+
             // Filtrar ingredientes y pasos vacíos antes de guardar
             const cleanedRecipe = {
                 ...this.recipe,
-                ingredients: this.recipe.ingredients.filter(ingredient => ingredient.trim() !== ''),
-                steps: this.recipe.steps.filter(step => step.trim() !== '')
+                title: this.recipe.title.trim(),
+                description: this.recipe.description.trim(),
+                ingredients: this.recipe.ingredients.map(ingredient => ingredient.trim()).filter(Boolean),
+                steps: this.recipe.steps.map(step => step.trim()).filter(Boolean)
             };
-            
-            // Verificar que exista al menos un ingrediente y un paso
-            if (cleanedRecipe.ingredients.length === 0) {
-                alert('Debes agregar al menos un ingrediente');
-                return;
-            }
-            
-            if (cleanedRecipe.steps.length === 0) {
-                alert('Debes agregar al menos un paso');
-                return;
-            }
 
             updateRecipe(cleanedRecipe);
             this.$router.push('/recetas');
