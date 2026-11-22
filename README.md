@@ -52,7 +52,7 @@ Reciper es una PWA de recetas de cocina, donde el usuario puede crear, editar, v
 5. Ejecutar el script **server/config/database.sql** para crear la base.
     - **Atención:** el script elimina y vuelve a crear la base `reciper_db`, por lo que borra los datos existentes.
 
-6. Configurar la URL de la API en la constante `API_BASE_URL` de **src/services/autoSync.js**, de modo que apunte a la carpeta `server/api` según donde esté el proyecto en Apache. Con la ruta del paso 1:
+6. Si el proyecto no está en la ruta del paso 1, copiar **.env.example** como **.env.local** y ajustar `VITE_API_BASE_URL` para que apunte a la carpeta `server/api` en Apache (reiniciar `npm run dev` o volver a compilar). Por defecto se usa:
     - `http://localhost/PROYECTOS/pwa-final-dwm3bv-quinteros-matias/server/api`
 
 7. Iniciar el servidor de desarrollo:
