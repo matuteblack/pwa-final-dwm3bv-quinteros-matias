@@ -1,3 +1,5 @@
+import { FIELD_LABELS } from './recipeValidation.js';
+
 const DEFAULT_API_BASE_URL = 'http://localhost/PROYECTOS/pwa-final-dwm3bv-quinteros-matias/server/api';
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
 const QUEUE_ENDPOINT = `${API_BASE_URL}/process-queue.php`;
@@ -88,8 +90,36 @@ export async function getRemoteRecipes() {
     return result.recipes;
 }
 
-function notifySyncError(message) {
-    window.dispatchEvent(new CustomEvent('sync-error', { detail: { message } }));
+function notifySyncError(message, details = []) {
+    window.dispatchEvent(new CustomEvent('sync-error', { detail: { message, details } }));
+}
+
+/**
+ * Quitar de la cola las acciones ya resueltas por el servidor.
+ * Se compara también la marca de tiempo para no descartar cambios nuevos de la misma receta.
+ * @param {Array} resolvedActions - Acciones aceptadas o rechazadas
+ */
+function removeResolvedActions(resolvedActions) {
+    const isResolved = (item) => resolvedActions.some(
+        (resolved) => resolved.recipe_id === item.recipe_id && resolved.timestamp === item.timestamp
+    );
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(getSyncQueue().filter((item) => !isResolved(item))));
+}
+
+/**
+ * Describir un rechazo del servidor indicando la receta y cada campo inválido
+ * @param {Object} rejected - Resultado rechazado devuelto por la API
+ * @param {Array} queue - Cola enviada, para recuperar el título de la receta
+ * @returns {string[]} Una línea por campo inválido
+ */
+function describeRejection(rejected, queue) {
+    const queued = queue.find((item) => item.recipe_id === rejected.recipe_id && item.timestamp === rejected.timestamp);
+    const title = queued?.data?.title ? `"${queued.data.title}"` : 'Una receta';
+
+    return Object.entries(rejected.errors).map(([field, message]) => {
+        const label = FIELD_LABELS[field] || 'Receta';
+        return `${title} - ${label}: ${message}`;
+    });
 }
 
 // =========================================
@@ -98,7 +128,7 @@ function notifySyncError(message) {
 
 /**
  * Procesar cola de sincronización: sólo acciones pendientes
- * @returns {Promise<boolean>} Estado de éxito
+ * @returns {Promise<boolean>} Verdadero si todas las acciones fueron aceptadas por el servidor
  */
 export async function processSyncQueue() {
     const queue = getSyncQueue();
@@ -125,16 +155,29 @@ export async function processSyncQueue() {
         }
         
         const result = await response.json();
-        
+        const results = Array.isArray(result.results) ? result.results : [];
+        const rejected = results.filter((item) => item.status === 'rejected');
+        const failed = results.filter((item) => item.status === 'failed');
+
+        // Las acciones aceptadas y las rechazadas no se reintentan; las fallidas permanecen en la cola
+        removeResolvedActions(results.filter((item) => item.status !== 'failed'));
+
+        if (rejected.length > 0) {
+            const details = rejected.flatMap((item) => describeRejection(item, queue));
+            notifySyncError('El servidor rechazó algunos cambios porque los datos no son válidos. Corregí la receta y volvé a guardarla.', details);
+        } else if (failed.length > 0) {
+            notifySyncError('El servidor no pudo guardar algunos cambios. Se reintentará más tarde.');
+        } else if (!result.success) {
+            notifySyncError('No se pudieron sincronizar los cambios. Se reintentará cuando vuelva la conexión.');
+        }
+
         if (result.success) {
             console.log(`Queue sync successful: ${result.processed} actions processed`);
-            clearSyncQueue();
-            return true;
         } else {
             console.error('Queue sync failed:', result);
-            notifySyncError('No se pudieron sincronizar los cambios. Se reintentará cuando vuelva la conexión.');
-            return false;
         }
+
+        return Boolean(result.success);
         
     } catch (error) {
         console.error('Queue sync error:', error);
