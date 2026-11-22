@@ -1,0 +1,15 @@
+- Alumnos
+Matías Quinteros
+Tomás Averbuj
+
+- Materia
+Aplicaciones para Dispositivos Móviles
+
+- Carácter de entrega
+Final
+
+- Comisión
+DWN2AV
+
+- Carrera
+Diseño y Desarrollo Web
