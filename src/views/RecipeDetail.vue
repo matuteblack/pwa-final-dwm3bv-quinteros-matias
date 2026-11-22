@@ -142,22 +142,43 @@
                 </div>
             </div>
         </div>
+
+        <ConfirmModal
+            :open="showDeleteConfirm"
+            title="Eliminar receta"
+            message="¿Estás seguro de que quieres eliminar esta receta? Esta acción no se puede deshacer."
+            confirm-text="Eliminar"
+            @confirm="confirmDelete"
+            @cancel="showDeleteConfirm = false"
+        />
+        <ConfirmModal
+            :open="showDeleteError"
+            title="No se pudo eliminar"
+            message="Hubo un error al eliminar la receta. Por favor intenta de nuevo."
+            cancel-text=""
+            variant="primary"
+            @confirm="showDeleteError = false"
+            @cancel="showDeleteError = false"
+        />
     </div>
 </template>
 
 <script>
 import Button from '../components/Button.vue';
+import ConfirmModal from '../components/ConfirmModal.vue';
 import { getRecipeById, deleteRecipe } from '../services/recipes';
 
 export default {
     name: 'RecipeDetail',
     components: {
-        Button
+        Button, ConfirmModal
     },
     data() {
         return { 
             recipe: null,
-            isLoading: true
+            isLoading: true,
+            showDeleteConfirm: false,
+            showDeleteError: false
         }
     },
     async created() {
@@ -175,15 +196,17 @@ export default {
                 this.isLoading = false;
             }
         },
-        async deleteRecipe() {
-            if (confirm('¿Estás seguro de que quieres eliminar esta receta? Esta acción no se puede deshacer.')) {
-                try {
-                    await deleteRecipe(this.recipe.id);
-                    this.$router.push('/recetas');
-                } catch (error) {
-                    console.error('Error deleting recipe:', error);
-                    alert('Hubo un error al eliminar la receta. Por favor intenta de nuevo.');
-                }
+        deleteRecipe() {
+            this.showDeleteConfirm = true;
+        },
+        async confirmDelete() {
+            this.showDeleteConfirm = false;
+            try {
+                await deleteRecipe(this.recipe.id);
+                this.$router.push('/recetas');
+            } catch (error) {
+                console.error('Error deleting recipe:', error);
+                this.showDeleteError = true;
             }
         }
     }

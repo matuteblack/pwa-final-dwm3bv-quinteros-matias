@@ -120,26 +120,47 @@
                 </Button>
             </div>
         </div>
+
+        <ConfirmModal
+            :open="pendingDeleteId !== null"
+            title="Eliminar receta"
+            message="¿Estás seguro de que quieres eliminar esta receta? Esta acción no se puede deshacer."
+            confirm-text="Eliminar"
+            @confirm="confirmDelete"
+            @cancel="pendingDeleteId = null"
+        />
+        <ConfirmModal
+            :open="showDeleteError"
+            title="No se pudo eliminar"
+            message="Hubo un error al eliminar la receta. Por favor intenta de nuevo."
+            cancel-text=""
+            variant="primary"
+            @confirm="showDeleteError = false"
+            @cancel="showDeleteError = false"
+        />
     </div>
 </template>
 
 <script>
 import Button from '../components/Button.vue';
 import RecipeCard from '../components/RecipeCard.vue';
+import ConfirmModal from '../components/ConfirmModal.vue';
 import { getAllRecipes, deleteRecipe, mergeRemoteRecipes } from '../services/recipes';
 import { getRemoteRecipes } from '../services/autoSync.js';
 
 export default {
     name: 'Recipes',
     components: {
-        RecipeCard, Button
+        RecipeCard, Button, ConfirmModal
     },
     data() {
         return {
             recipes: [],
             searchQuery: '',
             isLoading: true,
-            serverError: ''
+            serverError: '',
+            pendingDeleteId: null,
+            showDeleteError: false
         }
     },
     computed: {
@@ -173,15 +194,18 @@ export default {
                 this.isLoading = false;
             }
         },
-        async handleDelete(id) {
-            if (confirm('¿Estás seguro de que quieres eliminar esta receta? Esta acción no se puede deshacer.')) {
-                try {
-                    await deleteRecipe(id);
-                    this.recipes = this.recipes.filter(recipe => recipe.id !== id);
-                } catch (error) {
-                    console.error('Error deleting recipe:', error);
-                    alert('Hubo un error al eliminar la receta. Por favor intenta de nuevo.');
-                }
+        handleDelete(id) {
+            this.pendingDeleteId = id;
+        },
+        async confirmDelete() {
+            const id = this.pendingDeleteId;
+            this.pendingDeleteId = null;
+            try {
+                await deleteRecipe(id);
+                this.recipes = this.recipes.filter(recipe => recipe.id !== id);
+            } catch (error) {
+                console.error('Error deleting recipe:', error);
+                this.showDeleteError = true;
             }
         }
     }
