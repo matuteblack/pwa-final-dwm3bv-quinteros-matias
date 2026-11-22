@@ -1,7 +1,7 @@
-const API_BASE_URL   = 'http://localhost/PROYECTOS/reciper/server/api';
+const API_BASE_URL = 'http://localhost/PROYECTOS/reciper/server/api';
 const QUEUE_ENDPOINT = `${API_BASE_URL}/process-queue.php`;
 const RECIPES_ENDPOINT = `${API_BASE_URL}/recipes.php`;
-const QUEUE_KEY      = 'pending_actions';
+const QUEUE_KEY = 'pending_actions';
 
 // =========================================
 // FUNCIONES DE GESTIÓN DE COLA

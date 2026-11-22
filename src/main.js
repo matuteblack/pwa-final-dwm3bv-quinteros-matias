@@ -77,7 +77,7 @@ if (!localStorage.getItem(STORAGE_KEY)) {
         }
     ];
 
-    localStorage.setItem('recipes', JSON.stringify(recipes));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
     
     // Agregar recetas iniciales a la cola para la primera sincronización con la base de datos
     recipes.forEach(recipe => {

@@ -108,7 +108,7 @@
 import Button from './Button.vue';
 
 export default {
-    name: 'Recipe',
+    name: 'RecipeCard',
     components: {
         Button
     },

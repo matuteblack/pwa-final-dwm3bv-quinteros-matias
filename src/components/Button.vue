@@ -14,7 +14,7 @@
 import { RouterLink } from 'vue-router';
 
 export default {
-    name: 'BaseButton',
+    name: 'Button',
     components: {
         RouterLink
     },
