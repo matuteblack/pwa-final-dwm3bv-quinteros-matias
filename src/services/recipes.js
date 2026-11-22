@@ -1,4 +1,4 @@
-import { addToSyncQueue } from './autoSync.js';
+import { addToSyncQueue, getSyncQueue } from './autoSync.js';
 
 const STORAGE_KEY = 'recipes';
 
@@ -18,6 +18,31 @@ export function getAllRecipes() {
  */
 export function getRecipeById(id) {
     return getAllRecipes().find(r => r.id === Number(id));
+}
+
+/**
+ * Combina las recetas del servidor con las locales y deja el resultado en localStorage,
+ * de modo que listado, detalle y edición lean de la misma fuente.
+ * Los cambios pendientes de sincronizar prevalecen sobre lo que diga el servidor.
+ * @param { Array } remoteRecipes
+ * @returns { Array } recetas combinadas
+ */
+export function mergeRemoteRecipes(remoteRecipes) {
+    const pending = new Map(getSyncQueue().map(item => [item.recipe_id, item.action]));
+    const merged = new Map(getAllRecipes().map(recipe => [recipe.id, recipe]));
+
+    remoteRecipes.forEach(recipe => {
+        const action = pending.get(recipe.id);
+        if (action === 'delete') {
+            merged.delete(recipe.id);
+        } else if (!action) {
+            merged.set(recipe.id, recipe);
+        }
+    });
+
+    const result = Array.from(merged.values());
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+    return result;
 }
 
 /**

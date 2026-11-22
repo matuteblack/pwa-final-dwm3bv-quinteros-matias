@@ -126,7 +126,7 @@
 <script>
 import Button from '../components/Button.vue';
 import RecipeCard from '../components/RecipeCard.vue';
-import { getAllRecipes, deleteRecipe } from '../services/recipes';
+import { getAllRecipes, deleteRecipe, mergeRemoteRecipes } from '../services/recipes';
 import { getRemoteRecipes } from '../services/autoSync.js';
 
 export default {
@@ -162,17 +162,9 @@ export default {
     methods: {
         async loadRecipes() {
             try {
-                const localRecipes = getAllRecipes();
-                const remoteRecipes = await getRemoteRecipes();
-                const recipesById = new Map(localRecipes.map(recipe => [recipe.id, recipe]));
-
-                remoteRecipes.forEach(recipe => {
-                    if (!recipesById.has(recipe.id)) {
-                        recipesById.set(recipe.id, recipe);
-                    }
-                });
-
-                this.recipes = Array.from(recipesById.values());
+                this.recipes = getAllRecipes();
+                this.isLoading = false;
+                this.recipes = mergeRemoteRecipes(await getRemoteRecipes());
             } catch (error) {
                 console.error('Error loading recipes:', error);
                 this.serverError = 'No se pudieron actualizar las recetas desde el servidor.';
