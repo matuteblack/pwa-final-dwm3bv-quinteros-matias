@@ -1,4 +1,5 @@
-const API_BASE_URL = 'http://localhost/PROYECTOS/reciper/server/api';
+const DEFAULT_API_BASE_URL = 'http://localhost/PROYECTOS/pwa-final-dwm3bv-quinteros-matias/server/api';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/+$/, '');
 const QUEUE_ENDPOINT = `${API_BASE_URL}/process-queue.php`;
 const RECIPES_ENDPOINT = `${API_BASE_URL}/recipes.php`;
 const QUEUE_KEY = 'pending_actions';
