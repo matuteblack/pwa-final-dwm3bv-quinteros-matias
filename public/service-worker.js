@@ -1,27 +1,35 @@
 // Service Worker para la PWA de Reciper
-const CACHE_NAME = 'reciper-v1';
-const RUNTIME_CACHE = 'reciper-runtime-v1';
-const API_CACHE = 'reciper-api-v1';
+const CACHE_NAME = 'reciper-v2';
+const RUNTIME_CACHE = 'reciper-runtime-v2';
+const API_CACHE = 'reciper-api-v2';
+const APP_SHELL_URL = new URL('index.html', self.registration.scope).href;
 
 // Recursos estáticos necesarios antes de que se renderice la primera página.
 const PRECACHE_URLS = [
-    '/',
-    '/index.html',
-    '/vite.svg',
-    '/manifest.json',
-    '/img/bifedechorizo.jpg',
-    '/img/pizzanapoletana.jpg',
-    '/img/polloalcurry.jpg',
+    APP_SHELL_URL,
+    new URL('manifest.json', self.registration.scope).href,
+    new URL('vite.svg', self.registration.scope).href,
+    new URL('img/bifedechorizo.jpg', self.registration.scope).href,
+    new URL('img/pizzanapoletana.jpg', self.registration.scope).href,
+    new URL('img/polloalcurry.jpg', self.registration.scope).href,
 ];
 
-async function getAppShellAssets() {
-    const response = await fetch('/index.html', { cache: 'no-store' });
+async function getAppShellAssets(cache) {
+    const response = await cache.match(APP_SHELL_URL);
+    if (!response) {
+        throw new Error(`[SW] App shell was not precached: ${APP_SHELL_URL}`);
+    }
+
     const html = await response.text();
     const matches = html.matchAll(/(?:src|href)=["']([^"']+)["']/g);
 
-    return Array.from(matches, (match) => new URL(match[1], self.location.origin).pathname).filter(
-        (path) => path.startsWith('/assets/') || path.startsWith('/src/'),
-    );
+    return Array.from(matches, (match) => new URL(match[1], APP_SHELL_URL))
+        .filter((url) => (
+            url.origin === self.location.origin
+            && url.pathname.startsWith(new URL(self.registration.scope).pathname)
+            && (url.pathname.includes('/assets/') || url.pathname.includes('/src/'))
+        ))
+        .map((url) => url.href);
 }
 
 // Evento de instalación: precachear recursos esenciales
@@ -34,7 +42,7 @@ self.addEventListener('install', (event) => {
             .then(async (cache) => {
                 console.log('[SW] Precaching core assets');
                 await cache.addAll(PRECACHE_URLS);
-                return cache.addAll(await getAppShellAssets());
+                return cache.addAll(await getAppShellAssets(cache));
             })
             .then(() => {
                 console.log('[SW] Forcing active state');
@@ -53,10 +61,7 @@ self.addEventListener('activate', (event) => {
             .then((cacheNames) => {
                 return Promise.all(
                     cacheNames
-                        .filter(
-                            (name) =>
-                                name !== CACHE_NAME && name !== RUNTIME_CACHE && name !== API_CACHE,
-                        )
+                        .filter((name) => ![CACHE_NAME, RUNTIME_CACHE, API_CACHE].includes(name))
                         .map((name) => {
                             console.log('[SW] Deleting old cache:', name);
                             return caches.delete(name);
@@ -86,6 +91,19 @@ self.addEventListener('fetch', (event) => {
         url.pathname.startsWith('/@') ||
         url.pathname.startsWith('/node_modules/.vite/')
     ) {
+        return;
+    }
+
+    // Navegaciones SPA: si el servidor responde 404 o no hay red, servir el shell precargado.
+    if (request.mode === 'navigate') {
+        event.respondWith(
+            fetch(request).then((response) => {
+                if (response.ok) {
+                    return response;
+                }
+                return caches.match(APP_SHELL_URL).then((shell) => shell || response);
+            }).catch(() => caches.match(APP_SHELL_URL)),
+        );
         return;
     }
 
