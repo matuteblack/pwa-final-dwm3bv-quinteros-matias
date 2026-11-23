@@ -6,6 +6,9 @@ const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL)
 const QUEUE_ENDPOINT = `${API_BASE_URL}/process-queue.php`;
 const RECIPES_ENDPOINT = `${API_BASE_URL}/recipes.php`;
 const QUEUE_KEY = 'pending_actions';
+let syncTimer = null;
+let syncRequested = false;
+let inFlightActions = [];
 
 /**
  * Estado observable de la sincronización para la interfaz
@@ -39,20 +42,60 @@ function writeQueue(queue) {
  */
 export function addToSyncQueue(action, recipeId, data = null) {
     const queue = getSyncQueue();
-    
-    // Eliminar acciones existentes de esta receta para evitar duplicados
-    const filteredQueue = queue.filter(item => item.recipe_id !== recipeId);
-    
-    // Agregar nueva acción
-    filteredQueue.push({
+
+    const previous = queue.find(item => item.recipe_id === recipeId);
+    const previousIsInFlight = previous && inFlightActions.some(item => (
+        item.recipe_id === previous.recipe_id
+        && item.timestamp === previous.timestamp
+        && item.action === previous.action
+    ));
+    const nextQueue = queue.filter(item => item.recipe_id !== recipeId);
+
+    if (previous?.action === 'insert' && action === 'delete' && !previousIsInFlight) {
+        writeQueue(nextQueue);
+        return;
+    }
+
+    let nextAction = action;
+    if (previous?.action === 'insert' && action === 'update') {
+        nextAction = 'insert';
+    } else if (previous?.action === 'delete' && action === 'update') {
+        nextAction = 'insert';
+    }
+
+    const timestamp = Math.max(
+        Date.now(),
+        ...queue.map(item => Number(item.timestamp) || 0)
+    ) + 1;
+
+    nextQueue.push({
         recipe_id: recipeId,
-        action: action,
-        data: data,
-        timestamp: Date.now()
+        action: nextAction,
+        data: nextAction === 'delete' ? null : data,
+        timestamp
     });
-    
-    writeQueue(filteredQueue);
+
+    writeQueue(nextQueue);
+    scheduleSync();
     console.log(`Added ${action} action for recipe ${recipeId} to sync queue`);
+}
+
+function scheduleSync() {
+    if (!navigator.onLine) {
+        return;
+    }
+    if (syncState.isSyncing) {
+        syncRequested = true;
+        return;
+    }
+    if (syncTimer !== null) {
+        return;
+    }
+
+    syncTimer = window.setTimeout(() => {
+        syncTimer = null;
+        processSyncQueue();
+    }, 0);
 }
 
 /**
@@ -122,7 +165,9 @@ function notifySyncError(message, details = []) {
  */
 function removeResolvedActions(resolvedActions) {
     const isResolved = (item) => resolvedActions.some(
-        (resolved) => resolved.recipe_id === item.recipe_id && resolved.timestamp === item.timestamp
+        (resolved) => resolved.recipe_id === item.recipe_id
+            && resolved.timestamp === item.timestamp
+            && resolved.action === item.action
     );
     writeQueue(getSyncQueue().filter((item) => !isResolved(item)));
 }
@@ -174,6 +219,7 @@ export async function processSyncQueue() {
 
     syncState.isSyncing = true;
     syncState.lastResult = null;
+    inFlightActions = queue;
     
     try {
         const response = await fetch(QUEUE_ENDPOINT, {
@@ -189,30 +235,53 @@ export async function processSyncQueue() {
         }
         
         const result = await response.json();
-        const results = Array.isArray(result.results) ? result.results : [];
+        if (!result || !Array.isArray(result.results)) {
+            throw new Error('Invalid sync response: missing results');
+        }
+
+        const results = result.results.filter(item => (
+            item && ['ok', 'rejected', 'failed'].includes(item.status)
+        ));
         const rejected = results.filter((item) => item.status === 'rejected');
         const failed = results.filter((item) => item.status === 'failed');
 
-        // Las acciones aceptadas y las rechazadas no se reintentan; las fallidas permanecen en la cola
-        removeResolvedActions(results.filter((item) => item.status !== 'failed'));
+        // Sólo se quitan las acciones que el servidor confirmó o rechazó definitivamente.
+        removeResolvedActions(results.filter((item) => item.status === 'ok' || item.status === 'rejected'));
+        const remaining = getSyncQueue();
+        const hasUnreportedActions = queue.some(sent => remaining.some(item => (
+            item.recipe_id === sent.recipe_id
+            && item.timestamp === sent.timestamp
+            && item.action === sent.action
+        )) && !results.some(item => (
+            item.recipe_id === sent.recipe_id
+            && item.timestamp === sent.timestamp
+            && item.action === sent.action
+        )));
 
         if (rejected.length > 0) {
             const details = rejected.flatMap((item) => describeRejection(item, queue));
             notifySyncError('El servidor rechazó algunos cambios porque los datos no son válidos. Corregí la receta y volvé a guardarla.', details);
-        } else if (failed.length > 0) {
+        }
+        if (failed.length > 0 || hasUnreportedActions) {
             notifySyncError('El servidor no pudo guardar algunos cambios. Se reintentará más tarde.');
-        } else if (!result.success) {
+        }
+        if (!result.success && rejected.length === 0 && failed.length === 0 && !hasUnreportedActions) {
             notifySyncError('No se pudieron sincronizar los cambios. Se reintentará cuando vuelva la conexión.');
         }
 
-        if (result.success) {
+        const allResolved = result.success === true
+            && remaining.length === 0
+            && rejected.length === 0
+            && failed.length === 0
+            && !hasUnreportedActions;
+        if (allResolved) {
             console.log(`Queue sync successful: ${result.processed} actions processed`);
         } else {
             console.error('Queue sync failed:', result);
         }
 
-        syncState.lastResult = result.success ? 'success' : 'error';
-        return Boolean(result.success);
+        syncState.lastResult = allResolved ? 'success' : 'error';
+        return allResolved;
         
     } catch (error) {
         console.error('Queue sync error:', error);
@@ -221,6 +290,11 @@ export async function processSyncQueue() {
         return false;
     } finally {
         syncState.isSyncing = false;
+        inFlightActions = [];
+        if (syncRequested) {
+            syncRequested = false;
+            scheduleSync();
+        }
     }
 }
 
