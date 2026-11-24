@@ -75,3 +75,4 @@ El Service Worker está pensado para probarse con la versión compilada:
 - `npm run dev`: servidor de desarrollo.
 - `npm run build`: compilación de producción en `dist/`.
 - `npm run preview`: sirve la compilación de producción.
+- `npm test`: ejecuta las pruebas automatizadas.
