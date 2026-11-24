@@ -1,14 +1,16 @@
 // Service Worker para la PWA de Reciper
-const CACHE_NAME = 'reciper-v2';
-const RUNTIME_CACHE = 'reciper-runtime-v2';
-const API_CACHE = 'reciper-api-v2';
+const CACHE_NAME = 'reciper-v3';
+const RUNTIME_CACHE = 'reciper-runtime-v3';
+const API_CACHE = 'reciper-api-v3';
 const APP_SHELL_URL = new URL('index.html', self.registration.scope).href;
 
 // Recursos estáticos necesarios antes de que se renderice la primera página.
 const PRECACHE_URLS = [
     APP_SHELL_URL,
     new URL('manifest.json', self.registration.scope).href,
-    new URL('vite.svg', self.registration.scope).href,
+    new URL('icons/reciper.svg', self.registration.scope).href,
+    new URL('icons/reciper-192.png', self.registration.scope).href,
+    new URL('icons/reciper-512.png', self.registration.scope).href,
     new URL('img/bifedechorizo.jpg', self.registration.scope).href,
     new URL('img/pizzanapoletana.jpg', self.registration.scope).href,
     new URL('img/polloalcurry.jpg', self.registration.scope).href,

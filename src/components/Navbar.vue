@@ -59,15 +59,17 @@
                     </router-link>
                 </div>
 
-                <!-- Botón de acción rápida -->
-                <div class="hidden md:flex items-center gap-3">
+                <!-- Acciones de instalación y creación -->
+                <div class="flex items-center gap-2">
                     <InstallPWA />
-                    <Button to="/recetas/crear">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-                        </svg>
-                        Nueva Receta
-                    </Button>
+                    <div class="hidden md:flex">
+                        <Button to="/recetas/crear">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            Nueva Receta
+                        </Button>
+                    </div>
                 </div>
 
                 <!-- Botón de menú móvil -->
