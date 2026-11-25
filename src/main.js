@@ -3,6 +3,7 @@ import './style.css'
 import App from './App.vue'
 import router from './router'
 import { initAutoSync, addToSyncQueue } from './services/autoSync.js'
+import { firebaseConfig, isFirebaseConfigured } from './services/firebaseConfig.js'
 
 const STORAGE_KEY = 'recipes';
 
@@ -98,7 +99,12 @@ initAutoSync();
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/service-worker.js')
+        const serviceWorkerUrl = new URL(`${import.meta.env.BASE_URL}service-worker.js`, window.location.origin);
+        if (isFirebaseConfigured) {
+            serviceWorkerUrl.searchParams.set('firebaseConfig', JSON.stringify(firebaseConfig));
+        }
+
+        navigator.serviceWorker.register(serviceWorkerUrl)
             .then((registration) => {
                 console.log('[SW] Registered successfully:', registration);
                 

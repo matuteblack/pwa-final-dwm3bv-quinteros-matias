@@ -57,6 +57,14 @@
                             Nosotros
                         </div>
                     </router-link>
+
+                    <router-link
+                        to="/cuenta"
+                        class="nav-link px-4 py-2 rounded-lg text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 font-medium"
+                        :class="{ 'text-blue-600 bg-blue-50': $route.path === '/cuenta' }"
+                    >
+                        Mi cuenta
+                    </router-link>
                 </div>
 
                 <!-- Acciones de instalación y creación -->
@@ -125,6 +133,15 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                         </svg>
                         Nosotros
+                    </router-link>
+
+                    <router-link
+                        to="/cuenta"
+                        @click="closeMobileMenu"
+                        class="flex items-center gap-3 px-4 py-3 rounded-lg text-gray-700 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 font-medium"
+                        :class="{ 'text-blue-600 bg-blue-50': $route.path === '/cuenta' }"
+                    >
+                        Mi cuenta
                     </router-link>
                     
                     <div class="pt-2">

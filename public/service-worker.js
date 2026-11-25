@@ -1,8 +1,31 @@
 // Service Worker para la PWA de Reciper
-const CACHE_NAME = 'reciper-v3';
-const RUNTIME_CACHE = 'reciper-runtime-v3';
-const API_CACHE = 'reciper-api-v3';
+const CACHE_NAME = 'reciper-v4';
+const RUNTIME_CACHE = 'reciper-runtime-v4';
+const API_CACHE = 'reciper-api-v4';
 const APP_SHELL_URL = new URL('index.html', self.registration.scope).href;
+const firebaseConfigParameter = new URL(self.location.href).searchParams.get('firebaseConfig');
+
+if (firebaseConfigParameter) {
+    try {
+        importScripts(
+            'https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js',
+            'https://www.gstatic.com/firebasejs/13.4.0/firebase-messaging-compat.js'
+        );
+        firebase.initializeApp(JSON.parse(firebaseConfigParameter));
+        firebase.messaging().onBackgroundMessage(payload => {
+            const title = payload.notification?.title || 'Reciper';
+            const options = {
+                body: payload.notification?.body || 'Tenés una nueva notificación.',
+                icon: new URL('icons/reciper-192.png', self.registration.scope).href,
+                badge: new URL('icons/reciper-192.png', self.registration.scope).href,
+                data: { url: payload.data?.url || self.registration.scope }
+            };
+            return self.registration.showNotification(title, options);
+        });
+    } catch (error) {
+        console.error('[FCM] Failed to initialize background messaging:', error);
+    }
+}
 
 // Recursos estáticos necesarios antes de que se renderice la primera página.
 const PRECACHE_URLS = [
@@ -216,4 +239,21 @@ self.addEventListener('message', (event) => {
         console.log('[SW] Skipping waiting and activating');
         self.skipWaiting();
     }
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+    const targetUrl = new URL(event.notification.data?.url || self.registration.scope);
+    if (targetUrl.origin !== self.location.origin) {
+        return;
+    }
+
+    event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(clients => {
+        const existingClient = clients.find(client => new URL(client.url).origin === targetUrl.origin);
+        if (existingClient) {
+            existingClient.navigate(targetUrl.href);
+            return existingClient.focus();
+        }
+        return self.clients.openWindow(targetUrl.href);
+    }));
 });

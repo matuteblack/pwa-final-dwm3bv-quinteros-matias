@@ -18,12 +18,23 @@
             <li v-for="detail in syncErrorDetails" :key="detail">{{ detail }}</li>
         </ul>
     </div>
+
+    <div v-if="pushNotification" class="fixed right-4 top-20 z-50 max-w-sm rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-900 shadow-lg" role="status">
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <p class="font-semibold">{{ pushNotification.title }}</p>
+                <p class="mt-1">{{ pushNotification.body }}</p>
+            </div>
+            <button type="button" class="text-blue-600 hover:text-blue-800 cursor-pointer" aria-label="Cerrar notificación" @click="pushNotification = null">&times;</button>
+        </div>
+    </div>
 </template>
 
 <script>
 import Navbar from './components/Navbar.vue';
 import Footer from './components/Footer.vue';
 import SyncStatus from './components/SyncStatus.vue';
+import { isFirebaseConfigured } from './services/firebaseConfig.js';
 
 export default {
     name: 'App',
@@ -33,14 +44,34 @@ export default {
     data() {
         return {
             syncError: '',
-            syncErrorDetails: []
+            syncErrorDetails: [],
+            pushNotification: null,
+            unsubscribeForegroundMessages: null,
+            isUnmounted: false
         }
     },
     mounted() {
         window.addEventListener('sync-error', this.showSyncError);
+        window.addEventListener('firebase-notification', this.showFirebaseNotification);
+        if (isFirebaseConfigured) {
+            import('./services/firebase.js').then(({ listenForForegroundMessages }) => (
+                listenForForegroundMessages()
+            )).then(unsubscribe => {
+                if (this.isUnmounted) {
+                    unsubscribe();
+                } else {
+                    this.unsubscribeForegroundMessages = unsubscribe;
+                }
+            }).catch(error => {
+                console.error('[FCM] Foreground messaging initialization failed:', error);
+            });
+        }
     },
     beforeUnmount() {
+        this.isUnmounted = true;
         window.removeEventListener('sync-error', this.showSyncError);
+        window.removeEventListener('firebase-notification', this.showFirebaseNotification);
+        this.unsubscribeForegroundMessages?.();
     },
     methods: {
         showSyncError(event) {
@@ -50,6 +81,9 @@ export default {
         dismissSyncError() {
             this.syncError = '';
             this.syncErrorDetails = [];
+        },
+        showFirebaseNotification(event) {
+            this.pushNotification = event.detail;
         }
     }
 }

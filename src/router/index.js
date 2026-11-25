@@ -5,6 +5,7 @@ import Recipes      from '../views/Recipes.vue'
 import RecipeDetail from '../views/RecipeDetail.vue'
 import RecipeCreate from '../views/RecipeCreate.vue'
 import RecipeEdit   from '../views/RecipeEdit.vue'
+import Account      from '../views/Account.vue'
 
 const routes = [
     { path: '/',                    name: 'Home',         component: Home },
@@ -13,6 +14,7 @@ const routes = [
     { path: '/recetas/:id',         name: 'RecipeDetail', component: RecipeDetail },
     { path: '/recetas/crear',       name: 'RecipeCreate', component: RecipeCreate },
     { path: '/recetas/editar/:id',  name: 'RecipeEdit',   component: RecipeEdit },
+    { path: '/cuenta',              name: 'Account',      component: Account },
 ]
 
 const router = createRouter({
