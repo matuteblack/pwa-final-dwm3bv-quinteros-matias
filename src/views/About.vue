@@ -5,7 +5,7 @@
         <div class="text-center mb-8">
             <h1 class="text-3xl md:text-4xl font-light text-gray-800 mb-4">Sobre nosotros</h1>
             <p class="text-gray-600">
-                Alumnos que trabajaron en este proyecto
+                Equipo y datos de la entrega final
             </p>
         </div>
 
@@ -89,10 +89,10 @@
                     <Input value="Reciper" disabled>
                         Título
                     </Input>
-                    <Input value="App para administrar recetas offline + db sync" disabled>
+                    <Input value="Aplicación web progresiva para gestionar recetas, incluso sin conexión." disabled>
                         Descripción
                     </Input>
-                    <Input value="Vite, VueJS, Tailwind, PHP, MySQL" disabled>
+                    <Input value="Vite, Vue 3, Tailwind CSS, PHP, MySQL y Firebase (Auth, Firestore, FCM)" disabled>
                         Stack
                     </Input>
                 </div>
@@ -112,102 +112,50 @@
                     <Input value="Aplicaciones para Dispositivos Móviles" disabled>
                         Materia
                     </Input>
-                    <Input value="DWN2AV" disabled>
+                    <Input value="Diseño y Desarrollo Web" disabled>
+                        Carrera
+                    </Input>
+                    <Input value="DWM3BV" disabled>
                         Comisión
                     </Input>
                     <Input value="Final" disabled>
                         Carácter de entrega
                     </Input>
-                    <div class="relative">
-                        <Input value="DW3-W0D31-final.pdf" disabled>
-                            Consigna
-                        </Input>
-                        <div class="absolute right-3 top-2/3 transform -translate-y-1/2 flex gap-2">
-                            <a href="https://drive.google.com/file/d/1RCzOyxWEQiW0P08Nt1s1qsKMd7JYcLiW/view" target="_blank" title="Ver en Google Drive" class="text-green-600 hover:text-green-800 transition-colors">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                                </svg>
-                            </a>
-                            <a href="/DW3-W0D31-final.pdf" download="DW3-W0D31-final.pdf" title="Descargar consigna" class="text-blue-600 hover:text-blue-800 transition-colors">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                                </svg>
-                            </a>
-                        </div>
+                    <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
+                        <p class="text-sm font-medium text-gray-700">Consigna</p>
+                        <p class="mt-1 break-all text-sm text-gray-600">dwm3bv-final-consigna.docx</p>
+                        <a
+                            :href="assignmentUrl"
+                            download="dwm3bv-final-consigna.docx"
+                            class="mt-3 inline-flex items-center gap-2 font-medium text-blue-700 transition-colors hover:text-blue-900"
+                        >
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                            Descargar consigna
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Aviso de desarrollo -->
-        <div class="mx-4 bg-gradient-to-r from-yellow-50 to-yellow-100 border border-yellow-200 rounded-2xl p-6 mb-8">
-            <div class="flex items-center gap-3">
-                <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-                </svg>
-                <div>
-                    <h3 class="font-semibold text-yellow-800">Vista en construcción</h3>
-                    <p class="text-yellow-700 text-sm">
-                        Esta sección está en desarrollo.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Estadísticas -->
-        <div class="mx-4 bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-8">
-            <h2 class="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-3">
-                <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                Estadísticas de Cocina
-            </h2>
-
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <div class="text-3xl font-bold text-gray-400 mb-2">--</div>
-                    <div class="text-sm text-gray-500">Recetas Creadas</div>
-                </div>
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <div class="text-3xl font-bold text-gray-400 mb-2">--</div>
-                    <div class="text-sm text-gray-500">Tiempo Total</div>
-                </div>
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <div class="text-3xl font-bold text-gray-400 mb-2">--</div>
-                    <div class="text-sm text-gray-500">Favoritos</div>
-                </div>
-                <div class="text-center p-4 bg-gray-50 rounded-xl">
-                    <div class="text-3xl font-bold text-gray-400 mb-2">--</div>
-                    <div class="text-sm text-gray-500">Nivel</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Botones de acción (deshabilitados) -->
-        <div class="text-center">
-            <div class="inline-flex gap-4">
-                <button disabled class="px-6 py-3 bg-gray-200 text-gray-500 rounded-xl cursor-not-allowed">
-                    Guardar Cambios
-                </button>
-                <button disabled class="px-6 py-3 border border-gray-200 text-gray-500 rounded-xl cursor-not-allowed">
-                    Exportar Datos
-                </button>
-            </div>
-        </div>
     </div>
 </template>
 
 <script>
+import assignmentUrl from '../../dwm3bv-final-consigna.docx?url'
 import Input from '../components/Input.vue'
 
 export default {
     name: 'About',
     components: {
         Input
+    },
+    data() {
+        return {
+            assignmentUrl
+        }
     }
 }
 </script>
