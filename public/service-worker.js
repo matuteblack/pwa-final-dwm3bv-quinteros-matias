@@ -18,6 +18,9 @@ if (firebaseConfigParameter) {
                 body: payload.notification?.body || 'Tenés una nueva notificación.',
                 icon: new URL('icons/reciper-192.png', self.registration.scope).href,
                 badge: new URL('icons/reciper-192.png', self.registration.scope).href,
+                ...(payload.notification?.image || payload.data?.image
+                    ? { image: payload.notification?.image || payload.data?.image }
+                    : {}),
                 data: { url: payload.data?.url || self.registration.scope }
             };
             return self.registration.showNotification(title, options);

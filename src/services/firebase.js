@@ -169,7 +169,8 @@ export async function listenForForegroundMessages() {
         window.dispatchEvent(new CustomEvent('firebase-notification', {
             detail: {
                 title: payload.notification?.title || 'Reciper',
-                body: payload.notification?.body || 'Tenés una nueva notificación.'
+                body: payload.notification?.body || 'Tenés una nueva notificación.',
+                image: payload.notification?.image || payload.data?.image || null
             }
         }));
     });
