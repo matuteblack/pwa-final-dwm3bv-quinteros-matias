@@ -89,10 +89,10 @@
                     <Input value="Reciper" disabled>
                         Título
                     </Input>
-                    <Input value="Aplicación web progresiva para gestionar recetas, incluso sin conexión." disabled>
+                    <Input value="AWP offline para gestionar recetas" disabled>
                         Descripción
                     </Input>
-                    <Input value="Vite, Vue 3, Tailwind CSS, PHP, MySQL y Firebase (Auth, Firestore, FCM)" disabled>
+                    <Input value="Vite, Vue 3, Tailwind, PHP, MySQL y Firebase" disabled>
                         Stack
                     </Input>
                 </div>
@@ -109,7 +109,7 @@
                 </h2>
 
                 <div class="space-y-4">
-                    <Input value="Aplicaciones para Dispositivos Móviles" disabled>
+                    <Input value="Aplicaciones Web Progresivas" disabled>
                         Materia
                     </Input>
                     <Input value="Diseño y Desarrollo Web" disabled>
@@ -121,20 +121,30 @@
                     <Input value="Final" disabled>
                         Carácter de entrega
                     </Input>
-                    <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3">
-                        <p class="text-sm font-medium text-gray-700">Consigna</p>
-                        <p class="mt-1 break-all text-sm text-gray-600">dwm3bv-final-consigna.docx</p>
-                        <a
-                            :href="assignmentUrl"
-                            download="dwm3bv-final-consigna.docx"
-                            class="mt-3 inline-flex items-center gap-2 font-medium text-blue-700 transition-colors hover:text-blue-900"
-                        >
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                            </svg>
-                            Descargar consigna
-                        </a>
+                    <div class="relative">
+                        <Input value="dwm3bv-final-consigna.docx" disabled>
+                            Consigna
+                        </Input>
+
+                        <div class="absolute top-2/3 -translate-y-1/2 right-3 flex gap-1">
+                            <a href="https://docs.google.com/document/d/1s4PROf0V0C6nusfUNCa3KTPb2Ix3n-xHMQ8uqDqRklk/edit?usp=sharing" target="_blank" title="Ver en Google Drive" class="text-green-600 hover:text-green-800 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                </svg>
+                            </a>
+                            <a 
+                                :href="assignmentUrl"
+                                download="dwm3bv-final-consigna.docx"
+                                title="Descargar consigna"
+                                class="text-blue-600 hover:text-blue-800 transition-colors"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -3,13 +3,13 @@ Matías Quinteros
 Tomás Averbuj
 
 - Materia
-Aplicaciones para Dispositivos Móviles
+Aplicaciones Web Progresivas
 
 - Carácter de entrega
 Final
 
 - Comisión
-DWN2AV
+DWM3BV
 
 - Carrera
 Diseño y Desarrollo Web
