@@ -39,7 +39,9 @@ describe('validateRecipe', () => {
         expect(Object.keys(errors)).toEqual(['title', 'description', 'ingredients', 'steps']);
     });
 
-    it('permite @ para que el servidor aplique la validación adicional', () => {
-        expect(validateRecipe({ ...validRecipe, title: 'Tarta @ especial' })).toEqual({});
+    it('rechaza caracteres inválidos con la misma regla que el servidor', () => {
+        expect(validateRecipe({ ...validRecipe, title: 'Tarta @ especial' })).toEqual({
+            title: "El título sólo admite letras, números, espacios y los signos . , ' ( ) -"
+        });
     });
 });

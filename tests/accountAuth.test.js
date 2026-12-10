@@ -99,6 +99,15 @@ describe('mensajes de autenticación', () => {
         expect(form.firebaseService.registerWithEmail).not.toHaveBeenCalled();
     });
 
+    it('rechaza nombres con caracteres inválidos antes de consultar Firebase', async () => {
+        const form = createForm({ mode: 'register', displayName: 'Usuario @ nombre' });
+
+        await Account.methods.submitAuth.call(form);
+
+        expect(form.errorMessage).toBe("El nombre sólo admite letras, números, espacios y los signos . , ' ( ) -");
+        expect(form.firebaseService.registerWithEmail).not.toHaveBeenCalled();
+    });
+
     it('muestra un mensaje de registro cuando el correo ya está en uso', async () => {
         vi.spyOn(console, 'error').mockImplementation(() => {});
         const form = createForm({ mode: 'register' });

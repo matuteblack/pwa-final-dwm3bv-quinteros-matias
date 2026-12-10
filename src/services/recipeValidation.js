@@ -28,11 +28,14 @@ export function validateRecipe(recipe) {
     const description = (recipe.description || '').trim();
     const ingredients = (recipe.ingredients || []).map(item => item.trim()).filter(Boolean);
     const steps = (recipe.steps || []).map(item => item.trim()).filter(Boolean);
+    const titlePattern = /^[\p{L}\p{N} .,()'-]+$/u;
 
     if (!title) {
         errors.title = 'El título es obligatorio.';
     } else if (title.length < RECIPE_LIMITS.titleMin || title.length > RECIPE_LIMITS.titleMax) {
         errors.title = `El título debe tener entre ${RECIPE_LIMITS.titleMin} y ${RECIPE_LIMITS.titleMax} caracteres.`;
+    } else if (!titlePattern.test(title)) {
+        errors.title = "El título sólo admite letras, números, espacios y los signos . , ' ( ) -";
     }
 
     if (!description) {

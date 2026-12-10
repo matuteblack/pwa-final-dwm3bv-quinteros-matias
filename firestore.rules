@@ -15,6 +15,9 @@ service cloud.firestore {
           'fcmTokenUpdatedAt'
         ])
         && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 80
+        && request.resource.data.displayName.matches('^[^@<>]{2,80}$')
         && request.resource.data.email == request.auth.token.email;
       allow delete: if false;
     }

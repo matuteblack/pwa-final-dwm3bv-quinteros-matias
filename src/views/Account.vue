@@ -143,6 +143,20 @@
 import { getAuthErrorMessage } from '../services/authErrors.js';
 import { isFirebaseConfigured } from '../services/firebaseConfig.js';
 
+function validateDisplayName(name) {
+    const normalizedName = (name || '').trim();
+    if (!normalizedName) {
+        return 'Ingresá el nombre para mostrar.';
+    }
+    if (normalizedName.length < 2 || normalizedName.length > 80) {
+        return 'El nombre debe tener entre 2 y 80 caracteres.';
+    }
+    if (!/^[\p{L}\p{N} .,()'-]+$/u.test(normalizedName)) {
+        return "El nombre sólo admite letras, números, espacios y los signos . , ' ( ) -";
+    }
+    return '';
+}
+
 export default {
     name: 'Account',
     data() {
@@ -219,6 +233,13 @@ export default {
                 this.errorMessage = 'Completá todos los campos requeridos.';
                 return;
             }
+            if (this.mode === 'register') {
+                const nameError = validateDisplayName(this.displayName);
+                if (nameError) {
+                    this.errorMessage = nameError;
+                    return;
+                }
+            }
             if (this.$refs.emailInput.validity.typeMismatch) {
                 this.errorMessage = 'Ingresá un correo electrónico válido.';
                 return;
@@ -262,6 +283,11 @@ export default {
         async saveProfile() {
             this.errorMessage = '';
             this.successMessage = '';
+            const nameError = validateDisplayName(this.displayName);
+            if (nameError) {
+                this.errorMessage = nameError;
+                return;
+            }
             this.busy = true;
             try {
                 await this.firebaseService.saveUserProfile(this.displayName);
